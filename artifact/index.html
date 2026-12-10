@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사회성 점수 테스트</title>
+<meta name="claude:search" content="스무 개의 질문에 답하면 사회성을 0~100점으로 매기고 최고, 좋음, 평범, 별로, 최악 다섯 등급 중 하나를 주는 성격 테스트 페이지. MBTI처럼 한 문항씩 답하고, 결과 화면에서 다른 참여자들과 비교한 상위 퍼센트, 점수 분포, 영역별 점수와 공유 버튼을 보여준다. 토마토색 띠와 큰 등급 배지로 꾸민 퀴즈 형식.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and playful: a quiz people do for fun and share with friends
+   IDEA a name-tag sticker from a party: big stamped grade, worn proudly
+   PICTURE the question card while testing; the round grade badge with score and rank on the result
+   COLOUR white ground, tomato #f2542d band, ink #1d1a2b, grade scale from teal to grey-violet
+   TYPE Black Han Sans for display, Noto Sans KR for text
+   LAYOUT one centred working column up to 720px; result splits badge | distribution above 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131f);--ink:light-dark(#1d1a2b,#f3eff8);--mute:light-dark(#615b70,#b3abc2);--line:light-dark(#e6e1ec,#332d42);--card:light-dark(#fff,#211c2d);--tom:#f2542d;--tomd:light-dark(#d43e19,#ff7a57);--soft:light-dark(#fff1ec,#2b1f22);--g1:#0f9d84;--g2:#3a86ff;--g3:#f4a300;--g4:#f2542d;--g5:#7a6f8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.1;margin:0}
+.top{background:var(--tom);color:#fff;padding:18px max(5vw,16px)}
+.top .in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px}
+.top span{font-size:14px;opacity:.95}
+main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 56px}
+.view{display:none}.view.on{display:block}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.btn{min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+/* intro */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(36px,6vw,52px)}
+.hero p{color:var(--mute);margin:14px 0 22px;font-size:17px}
+.tag{position:relative;aspect-ratio:1/1.05;max-width:300px;width:100%;margin-left:auto;border-radius:22px;background:var(--tom);color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 0 var(--tomd);transform:rotate(3deg)}
+.tag small{font-weight:700;font-size:15px}
+.tag .who{background:#fff;color:#1d1a2b;border-radius:14px;padding:18px 14px;text-align:center}
+.tag .who .disp{font-size:clamp(40px,8vw,64px);color:var(--g1)}
+.tag .who div{font-size:14px;color:#615b70}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:14px;margin-top:18px}
+.facts b{color:var(--ink)}
+.scale5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:30px}
+.scale5 div{border-radius:10px;padding:10px 4px;text-align:center;color:#fff;font-family:"Black Han Sans",sans-serif;font-size:18px}
+.scale5 small{display:block;font:500 12px "Noto Sans KR",sans-serif;opacity:.95}
+/* quiz */
+.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--tom);border-radius:9px;transition:width .3s}
+.qcard{margin:22px 0 18px;background:var(--soft);border-radius:22px;padding:clamp(24px,5vw,44px) clamp(18px,4vw,36px);min-height:220px;display:flex;flex-direction:column;justify-content:center}
+.qcard .cat{font-size:14px;font-weight:700;color:var(--tomd)}
+.qcard h2{font-size:clamp(26px,4.4vw,36px);margin-top:10px;text-wrap:balance}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:14px;min-height:54px;padding:10px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);text-align:left;font-size:16px;font-weight:500}
+.opt .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mute)}
+.opt:hover{border-color:var(--ink)}
+.opt.sel{border-color:var(--tom);background:var(--soft)}
+.opt.sel .dot{border-color:var(--tom);background:radial-gradient(var(--tom) 45%,transparent 50%)}
+.qnav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px}
+.link{background:none;border:0;min-height:44px;padding:0 6px;color:var(--mute);font-weight:500}
+.link:disabled{opacity:.35;cursor:default}
+/* result */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:stretch}
+.badge{border-radius:24px;color:#fff;padding:26px 22px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;position:relative;overflow:hidden}
+.badge::after{content:"";position:absolute;inset:auto -30% -55% -30%;height:70%;border-radius:50%;background:rgba(255,255,255,.12)}
+.badge .lbl{font-weight:700;font-size:15px;opacity:.95}
+.badge .grade{font-size:clamp(64px,13vw,104px);line-height:1}
+.badge .score{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.badge .rank{margin-top:10px;background:#fff;color:#1d1a2b;border-radius:999px;padding:8px 20px;font-weight:900;font-size:clamp(20px,3.6vw,26px);white-space:nowrap;position:relative;z-index:1}
+.badge .note{font-size:13px;opacity:.95;position:relative;z-index:1}
+.panel{border:1.5px solid var(--line);border-radius:20px;padding:20px;background:var(--card)}
+.panel h3{margin:0 0 4px;font-size:17px}
+.panel .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.hist{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end;height:170px;border-bottom:1.5px solid var(--line)}
+.hist div{background:var(--line);border-radius:5px 5px 0 0;min-height:3px;position:relative}
+.hist div.me{background:var(--tom)}
+.hist div.me::before{content:"나";position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:13px;font-weight:900;color:var(--tomd)}
+.hax{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;font-size:13px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums;margin-top:4px}
+.dims{margin-top:28px}
+.dims h3{font-size:20px;margin:0 0 12px}
+.dim{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.dim b{font-weight:700}
+.dim .tr{height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.dim .tr i{display:block;height:100%;border-radius:9px}
+.dim span{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.comment{margin:22px 0 0;padding:18px 20px;border-radius:16px;background:var(--soft);font-size:16px}
+.comment strong{display:block;margin-bottom:4px}
+.share{margin-top:28px}
+.share h3{font-size:20px;margin:0 0 12px}
+.srow{display:flex;flex-wrap:wrap;gap:10px}
+.sbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;text-decoration:none;font-size:15px}
+.sbtn.main{background:var(--tom);border-color:var(--tom);color:#fff}
+.sbtn svg{width:18px;height:18px;flex:none}
+.toast{min-height:24px;margin-top:10px;font-size:14px;color:var(--g1);font-weight:700}
+.again{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
+.foot{color:var(--mute);font-size:13px;margin-top:36px}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.tag{margin:0 auto;max-width:240px;order:-1}.dim{grid-template-columns:6.5em minmax(0,1fr) 2.6em;gap:8px}.hax span:nth-child(even){visibility:hidden}.scale5 div{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><b>사회성 점수 테스트</b><span id="cnt">참여자 집계 중…</span></div></header>
+<main>
+  <section class="view on" id="v-intro" aria-labelledby="t-intro">
+    <div class="hero">
+      <div>
+        <h1 id="t-intro">나의 사회성은 몇 점일까?</h1>
+        <p>질문 20개에 솔직하게 답하면 대화, 공감, 관계 유지, 갈등 해결, 모임 적응 다섯 영역을 합쳐 사회성 점수와 등급을 알려드려요. 다른 참여자와 비교해 상위 몇 %인지도 보여줘요.</p>
+        <button class="btn" id="start">테스트 시작하기</button>
+        <div class="facts"><span><b>20</b>문항</span><span>약 <b>3</b>분</span><span>정답 없음, 느낌대로</span></div>
+      </div>
+      <div class="tag" aria-hidden="true">
+        <small>HELLO, 내 사회성 등급은</small>
+        <div class="who"><div class="disp">최고</div><div>상위 4% · 91점</div></div>
+        <small>예시 결과</small>
+      </div>
+    </div>
+    <div class="scale5" id="scale"></div>
+  </section>
+
+  <section class="view" id="v-quiz" aria-live="polite">
+    <div class="prog"><span id="pn">1 / 20</span><div class="bar"><i id="pb" style="width:5%"></i></div></div>
+    <div class="qcard"><div class="cat" id="qc"></div><h2 id="qt"></h2></div>
+    <div class="opts" id="opts" role="radiogroup" aria-labelledby="qt"></div>
+    <div class="qnav"><button class="link" id="prev">← 이전 문항</button><button class="link" id="quit">처음으로</button></div>
+  </section>
+
+  <section class="view" id="v-res" aria-labelledby="t-res">
+    <h2 id="t-res" style="font-size:clamp(30px,5vw,42px);margin-bottom:18px">테스트 결과</h2>
+    <div class="res">
+      <div class="badge" id="badge">
+        <div class="lbl">나의 사회성 등급</div>
+        <div class="grade disp" id="rg">평범</div>
+        <div class="score" id="rs">62점 / 100점</div>
+        <div class="rank" id="rr">상위 48%</div>
+        <div class="note" id="rn"></div>
+      </div>
+      <div class="panel">
+        <h3>참여자 점수 분포</h3>
+        <p class="sub" id="hs">불러오는 중…</p>
+        <div class="hist" id="hist"></div>
+        <div class="hax" id="hax"></div>
+      </div>
+    </div>
+    <div class="comment" id="cm"></div>
+    <div class="dims"><h3>영역별 점수</h3><div id="dims"></div></div>
+    <div class="share">
+      <h3>결과 공유하기</h3>
+      <div class="srow">
+        <button class="sbtn main" id="copyRes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>결과 복사하기</button>
+        <button class="sbtn" id="copyLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>링크 복사</button>
+        <a class="sbtn" id="shX" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3.2l-7 8 8.3 10h-6.5l-5-6.2L4.8 21H1.6l7.5-8.6L1.2 3h6.6l4.6 5.7zm-1.1 16h1.8L6.7 4.9H4.8z"/></svg>X에 공유</a>
+        <a class="sbtn" id="shF" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8V6.2c0-.8.5-1.2 1.2-1.2H17V2h-2.6C11.6 2 11 4 11 5.8V8H9v3h2v11h3V11h2.6l.4-3z"/></svg>페이스북에 공유</a>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+    <div class="again"><button class="btn" id="retry">다시 테스트하기</button></div>
+    <p class="foot">재미로 보는 자가 진단이에요. 심리 검사나 전문 상담을 대신하지 않아요. 상위 %는 이 페이지에서 테스트한 사람들의 점수와 비교한 값이에요.</p>
+  </section>
+</main>
+<script>
+{
+const SHARE_URL = "https://claude.ai/artifact/U5Uywvx6XshaiXnmX182Dx";
+const CATS = {talk:"대화",emp:"공감",keep:"관계 유지",conf:"갈등 해결",grp:"모임 적응"};
+const Q = [
+  ["talk","처음 만난 사람과도 어렵지 않게 대화를 시작한다.",0],
+  ["emp","친구 표정만 봐도 기분이 어떤지 대충 알 수 있다.",0],
+  ["keep","연락이 뜸해진 친구에게 먼저 안부를 묻는 편이다.",0],
+  ["conf","의견이 다르면 일단 상대 입장부터 들어본다.",0],
+  ["grp","처음 가는 모임에서도 금방 적응한다.",0],
+  ["talk","대화가 끊기면 어색해서 빨리 자리를 뜨고 싶다.",1],
+  ["emp","남의 고민 이야기는 솔직히 지루하다.",1],
+  ["keep","약속을 자주 미루거나 깜빡한다.",1],
+  ["conf","기분이 상하면 말없이 연락을 끊어버린다.",1],
+  ["grp","단체 활동에서 내 몫의 역할을 자연스럽게 찾는다.",0],
+  ["talk","상대가 말할 때 끝까지 듣고 나서 내 이야기를 한다.",0],
+  ["emp","다른 사람이 칭찬받으면 진심으로 축하해 준다.",0],
+  ["keep","힘든 일이 있을 때 털어놓을 사람이 있다.",0],
+  ["conf","내 잘못이면 먼저 사과할 수 있다.",0],
+  ["grp","여럿이 있을 때 소외된 사람이 있으면 챙긴다.",0],
+  ["talk","내 생각을 상대가 기분 나쁘지 않게 전할 수 있다.",0],
+  ["emp","내 농담에 누가 상처받지 않았을지 신경 쓴다.",0],
+  ["keep","친구의 생일이나 중요한 일을 기억해서 챙긴다.",0],
+  ["conf","다툰 뒤에도 관계를 회복하려고 노력한다.",0],
+  ["grp","사람 많은 자리에서는 늘 구석에만 있게 된다.",1]
+];
+const OPTS = ["전혀 아니다","아닌 편이다","보통이다","그런 편이다","매우 그렇다"];
+const GRADES = [
+  {n:"최고",min:85,c:"var(--g1)",t:"어디서든 사람을 편하게 만드는 타입",d:"대화, 공감, 관계 관리가 모두 고르게 뛰어나요. 모임에서 분위기를 살리고 소외된 사람까지 챙기는 사람이에요."},
+  {n:"좋음",min:70,c:"var(--g2)",t:"함께 있으면 편한 사람",d:"대부분의 관계를 무리 없이 잘 이끌어요. 가장 낮은 영역 하나만 신경 쓰면 ‘최고’도 멀지 않아요."},
+  {n:"평범",min:50,c:"var(--g3)",t:"상황에 따라 달라지는 보통의 사회성",d:"편한 사람들과는 잘 지내지만 낯선 자리나 갈등 앞에서는 망설일 때가 있어요. 아래 낮은 영역부터 조금씩 연습해 보세요."},
+  {n:"별로",min:35,c:"var(--g4)",t:"사람 사이가 조금 피곤한 편",d:"관계에서 에너지가 많이 드는 편이에요. 먼저 안부 묻기, 끝까지 듣기처럼 작은 습관 하나부터 시작해 보세요."},
+  {n:"최악",min:0,c:"var(--g5)",t:"지금은 혼자가 편한 시기",d:"사람을 만나는 일이 꽤 버거운 상태일 수 있어요. 믿을 만한 한 사람과의 관계부터 천천히 넓혀 가 보세요."}
+];
+const gradeOf = s => GRADES.find(g => s >= g.min);
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let ans = new Array(Q.length).fill(null), cur = 0, result = null;
+let scores = [], live = false, db = null, uid = null;
+
+$("scale").innerHTML = GRADES.map((g,i) => `<div style="background:${g.c}">${g.n}<small>${i===4?"0–34":g.min+"–"+(i===0?100:GRADES[i-1].min-1)}점</small></div>`).join("");
+
+function show(v){for(const s of document.querySelectorAll(".view"))s.classList.toggle("on",s.id===v);window.scrollTo(0,0)}
+
+function renderQ(){
+  const [c,t] = Q[cur];
+  $("pn").textContent = `${cur+1} / ${Q.length}`;
+  $("pb").style.width = ((cur+1)/Q.length*100)+"%";
+  $("qc").textContent = `${CATS[c]} · ${cur+1}번 문항`;
+  $("qt").textContent = t;
+  $("opts").innerHTML = OPTS.map((o,i) => `<button class="opt${ans[cur]===i?" sel":""}" role="radio" aria-checked="${ans[cur]===i}" data-v="${i}" id="opt${i}"><span class="dot"></span>${o}</button>`).join("");
+  $("prev").disabled = cur===0;
+}
+$("opts").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if(!b) return;
+  ans[cur] = +b.dataset.v; renderQ();
+  setTimeout(() => { if(cur < Q.length-1){cur++;renderQ()} else finish() }, 220);
+});
+document.addEventListener("keydown", e => {
+  if(!$("v-quiz").classList.contains("on")) return;
+  const n = +e.key; if(n>=1 && n<=5) $("opt"+(n-1))?.click();
+});
+$("start").onclick = () => {ans.fill(null);cur=0;renderQ();show("v-quiz")};
+$("prev").onclick = () => {if(cur>0){cur--;renderQ()}};
+$("quit").onclick = () => show("v-intro");
+$("retry").onclick = () => {ans.fill(null);cur=0;renderQ();show("v-quiz")};
+
+function compute(){
+  const sum = {}, cnt = {};
+  Q.forEach(([c,,rev],i) => {const v = rev ? 4-ans[i] : ans[i]; sum[c]=(sum[c]||0)+v; cnt[c]=(cnt[c]||0)+1});
+  const dims = Object.keys(CATS).map(k => ({k, s:Math.round(sum[k]/(cnt[k]*4)*100)}));
+  const score = Math.round(dims.reduce((a,d)=>a+d.s,0)/dims.length);
+  return {score, dims, at:Date.now()};
+}
+// Normal-model estimate used while few people have taken the test
+function normCdf(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+function topPct(s){
+  const others = scores;
+  if(others.length >= 30){
+    const higher = others.filter(v=>v>s).length, same = others.filter(v=>v===s).length;
+    return {p:Math.max(1,Math.round((higher+same/2)/others.length*100)), real:true};
+  }
+  return {p:Math.max(1,Math.min(99,Math.round((1-normCdf((s-60)/15))*100))), real:false};
+}
+
+function renderRes(){
+  if(!result) return;
+  const g = gradeOf(result.score), r = topPct(result.score);
+  $("badge").style.background = g.c;
+  $("rg").textContent = g.n;
+  $("rs").textContent = `${result.score}점 / 100점`;
+  $("rr").textContent = `상위 ${r.p}%`;
+  $("rn").textContent = r.real ? `참여자 ${scores.length.toLocaleString()}명과 비교` : `참여자가 30명 미만이라 예상 분포로 계산한 값`;
+  const low = [...result.dims].sort((a,b)=>a.s-b.s)[0], high = [...result.dims].sort((a,b)=>b.s-a.s)[0];
+  $("cm").innerHTML = `<strong>${esc(g.t)}</strong>${esc(g.d)} 가장 강한 영역은 <b>${CATS[high.k]}</b>(${high.s}점), 가장 약한 영역은 <b>${CATS[low.k]}</b>(${low.s}점)이에요.`;
+  $("dims").innerHTML = result.dims.map(d => `<div class="dim"><b>${CATS[d.k]}</b><div class="tr"><i style="width:${d.s}%;background:${gradeOf(d.s).c}"></i></div><span>${d.s}</span></div>`).join("");
+  const bins = new Array(10).fill(0); (scores.length?scores:[result.score]).forEach(v => bins[Math.min(9,Math.floor(v/10))]++);
+  const mx = Math.max(1,...bins), mb = Math.min(9,Math.floor(result.score/10));
+  $("hist").innerHTML = bins.map((b,i) => `<div class="${i===mb?"me":""}" style="height:${b/mx*86}%" title="${i*10}–${i===9?100:i*10+9}점: ${b}명"></div>`).join("");
+  $("hax").innerHTML = bins.map((_,i)=>`<span>${i*10}</span>`).join("");
+  $("hs").textContent = scores.length ? `지금까지 ${scores.length.toLocaleString()}명이 참여했어요. 빨간 막대가 내 점수 구간이에요.` : (live ? "아직 다른 참여자가 없어요. 첫 번째 참여자예요!" : "참여자 기록을 불러올 수 없어 내 점수만 표시해요.");
+  const txt = `나의 사회성 등급은 ‘${g.n}’! ${result.score}점, 상위 ${r.p}%예요. 너는 몇 점일까?`;
+  $("shX").href = "https://twitter.com/intent/tweet?text="+encodeURIComponent(txt)+"&url="+encodeURIComponent(SHARE_URL);
+  $("shF").href = "https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(SHARE_URL);
+  $("copyRes").dataset.t = txt+"\n"+SHARE_URL;
+}
+
+async function finish(){
+  result = compute();
+  try{localStorage.setItem("social-last",JSON.stringify(result))}catch(e){}
+  renderRes(); show("v-res");
+  if(db && uid){
+    try{await db.collection("results").doc(uid).set({score:result.score, dims:result.dims, at:result.at})}catch(e){}
+  }
+}
+
+async function copy(t,msg){
+  try{await navigator.clipboard.writeText(t);$("toast").textContent=msg}
+  catch(e){$("toast").textContent="복사가 막혔어요. 이 내용을 직접 복사해 주세요: "+t}
+}
+$("copyRes").onclick = () => copy($("copyRes").dataset.t||SHARE_URL,"결과를 복사했어요. 친구에게 붙여넣어 보내세요!");
+$("copyLink").onclick = () => copy(SHARE_URL,"테스트 링크를 복사했어요.");
+
+function setCount(){ $("cnt").textContent = scores.length ? `지금까지 ${scores.length.toLocaleString()}명 참여` : (live ? "첫 참여자가 되어 보세요" : "재미로 보는 사회성 테스트") }
+
+(async () => {
+  const tmr = setTimeout(()=>{ if(!live) setCount() }, 10000);
+  try{
+    db = await window.claude?.use?.("db");
+    const user = await window.claude?.use?.("user");
+    if(!db) return;
+    if(user) { try{ uid = await user.id() }catch(e){} }
+    db.collection("results").onSnapshot(snap => {
+      clearTimeout(tmr); live = true;
+      scores = snap.docs.map(d => +d.data().score).filter(v => Number.isFinite(v) && v>=0 && v<=100);
+      setCount(); renderRes();
+    }, () => { clearTimeout(tmr); setCount() });
+  }catch(e){ clearTimeout(tmr); setCount() }
+})();
+renderQ();
+}
+</script>
+</body>
+</html>

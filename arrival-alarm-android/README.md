@@ -12,7 +12,7 @@
 - `NAVER_SEARCH_ID` / `NAVER_SEARCH_SECRET`: developers.naver.com 검색 API(지역)
 - `ADMOB_*`: AdMob 앱 ID와 광고 단위 ID
 
-키가 없으면: 지도는 서울 미리보기 지도, 검색은 내장 장소만 동작. GPS 추적·알람은 키 없이도 동작.
+키가 없으면: 지도는 OpenStreetMap 전국 지도(Leaflet, 앱에 포함), 검색은 OpenStreetMap Nominatim. 둘 다 공용 서버라 출시용으로는 네이버 키를 넣을 것. GPS 추적·알람은 키 없이도 동작.
 
 ## 빌드
 ```

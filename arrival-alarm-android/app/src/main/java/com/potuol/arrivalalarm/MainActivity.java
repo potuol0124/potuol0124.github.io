@@ -86,6 +86,16 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
+            /** 지도 라이브러리(lib/...)는 인터넷 대신 앱에 들어 있는 파일로 제공 */
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                String u = r.getUrl().toString();
+                if (u.startsWith(BASE_URL + "lib/")) {
+                    String name = u.substring(BASE_URL.length()).split("[?#]")[0];
+                    String mime = name.endsWith(".css") ? "text/css" : name.endsWith(".js") ? "application/javascript" : "application/octet-stream";
+                    try { return new android.webkit.WebResourceResponse(mime, "utf-8", getAssets().open(name)); } catch (Exception ignored) { }
+                }
+                return null;
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) { }
                 return true; // 지도 로고 등 외부 링크는 브라우저로

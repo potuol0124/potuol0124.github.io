@@ -107,7 +107,8 @@ input[type=range]{width:100%;accent-color:var(--blue);height:32px}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw}
 .toast[hidden]{display:none}
 .hint{font-size:13px;color:var(--mute);margin:8px 0 0}
-#nmap{position:absolute;inset:0}
+#nmap{position:absolute;inset:0;z-index:0}
+.native .trip,.native .zoom,.native .mapnote{z-index:1000}
 .mdot{width:22px;height:22px;border-radius:50%;background:var(--blue);border:4px solid #fff;box-shadow:0 0 0 10px color-mix(in srgb,var(--blue) 20%,transparent)}
 .mpin{position:relative;width:36px;height:46px}.mpin svg{width:36px;height:46px;display:block}
 .mpin b{position:absolute;top:48px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 13px "Noto Sans KR",sans-serif;color:#10151c;background:#fff;padding:1px 6px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
@@ -239,6 +240,7 @@ function renderGo(){const v=$("v-go");let h=`<div class="search"><svg viewBox="0
 let remote=[],rseq=0,rTimer=null;
 function remoteSearch(t){clearTimeout(rTimer);remote=[];if(!t)return;rTimer=setTimeout(()=>{const id=++rseq;
   if(N&&CFG.search)N.search(t,id);
+  if(LEAF&&!(N&&CFG.search))osmSearch(t,id);
   if(MAP&&window.naver&&naver.maps.Service)naver.maps.Service.geocode({query:t,coordinate:me.lng+","+me.lat},(st,res)=>{if(id!==rseq||st!==naver.maps.Service.Status.OK)return;addRemote(((res.v2||{}).addresses||[]).map(a=>({name:a.roadAddress||a.jibunAddress,cat:"주소",gu:a.jibunAddress||"",lat:+a.y,lng:+a.x})))})},300)}
 window.onNativeSearch=(id,arr)=>{if(id===rseq)addRemote(arr||[])};
 function addRemote(arr){remote=remote.concat(arr.filter(x=>x&&x.name&&isFinite(x.lat)&&isFinite(x.lng)));if(query.trim())renderRes()}
@@ -248,7 +250,7 @@ function renderRes(){const r=$("res");if(!r)return;const t=query.trim().replace(
   const list=shown=[...remote,...loc.filter(p=>!remote.some(x=>x.name===p.name))].sort((a,b)=>hav(me,a)-hav(me,b)).slice(0,8);
   let h=list.map((p,i)=>`<li data-i="${i}"><div><div class="nm">${esc(p.name)}</div><div class="ct">${esc(p.cat)} · ${esc(p.gu)}</div></div><span class="d">${fmtKm(hav(me,p))}</span></li>`).join("");
   if(list.length&&!N)h=h.replace("</li>",`</li><li class="spon"><div><div class="nm"><span class="tag">광고</span>검색 결과 속 광고 자리</div><div class="ct">주변 가게·서비스 홍보</div></div></li>`);
-  r.innerHTML=h||`<li style="cursor:default"><div><div class="nm">'${esc(query)}' 검색 결과가 없어요</div><div class="ct">${N?(CFG.search||MAP?"다른 이름이나 주소로 찾아보세요. 지도를 직접 눌러도 돼요.":"장소 검색 키가 없어 서울 주요 장소만 찾을 수 있어요. 지도를 직접 눌러도 돼요."):`미리보기에는 서울 주요 장소 ${PLACES.length}곳만 있어요. 지도를 직접 눌러도 돼요.`}</div></div></li>`;r.hidden=false;
+  r.innerHTML=h||`<li style="cursor:default"><div><div class="nm">'${esc(query)}' 검색 결과가 없어요</div><div class="ct">${N?(CFG.search||MAP||LEAF?"다른 이름이나 주소로 찾아보세요. 지도를 직접 눌러도 돼요.":"장소 검색 키가 없어 서울 주요 장소만 찾을 수 있어요. 지도를 직접 눌러도 돼요."):`미리보기에는 서울 주요 장소 ${PLACES.length}곳만 있어요. 지도를 직접 눌러도 돼요.`}</div></div></li>`;r.hidden=false;
   r.querySelectorAll("[data-i]").forEach(li=>li.onclick=()=>setDest(shown[+li.dataset.i]))}
 function renderSet(){const v=$("v-set");const opts=[...S.favs.map(f=>f.place.name),...PLACES.map(p=>p.name)].filter((x,i,a)=>a.indexOf(x)===i);
   v.innerHTML=`<div class="sec" style="margin-top:0"><h2>타이머 소리</h2><div class="sounds">${SOUNDS.map(s=>`<label class="snd ${S.sound===s.id?"on":""}"><input type="radio" name="snd" value="${s.id}" ${S.sound===s.id?"checked":""}><span>${s.n}<small>${s.d}</small></span><button type="button" data-try="${s.id}" aria-label="${s.n} 미리 듣기">▶</button></label>`).join("")}</div>
@@ -324,7 +326,37 @@ window.onNativeState=json=>{let st=null;try{st=json?JSON.parse(json):null}catch(
   if(!trip){trip={origin:{...me},total:Math.max(hav(me,dest),st.rem||0),speed:1,native:true};lockPanel(true);fit([me,dest])}
   if(st.rem!=null)tripCard(st.rem,st.mins);else tripCard(hav(me,dest),tripMin(Math.max(0,hav(me,dest)-S.radius/1000),S.mode))};
 // ---------- 네이버 지도 (앱에 지도 키가 있을 때) ----------
-window.navermap_authFailure=()=>{toast("네이버 지도 인증에 실패했어요. Client ID와 Web 서비스 URL을 확인하세요");if(MAP){MAP=null;const b=$("nmap");if(b)b.remove();svg.style.display="";draw()}};
+// ---------- 전국 지도 (네이버 키가 없을 때: OpenStreetMap) ----------
+let LEAF=false;
+function loadLeaflet(){if(LEAF)return;LEAF=true;const css=document.createElement("link");css.rel="stylesheet";css.href="lib/leaflet.css";document.head.appendChild(css);
+  const sc=document.createElement("script");sc.src="lib/leaflet.js";sc.onload=initLeaflet;sc.onerror=()=>{LEAF=false;toast("지도를 불러오지 못했어요. 인터넷 연결을 확인하세요")};document.head.appendChild(sc)}
+function initLeaflet(){if(!window.L)return;const ll=p=>[p.lat,p.lng];
+  const old=$("nmap");if(old)old.remove();const box=document.createElement("div");box.id="nmap";mapEl.insertBefore(box,svg);svg.style.display="none";
+  const m=L.map(box,{zoomControl:false,attributionControl:true}).setView(ll(me),14);
+  m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
+  const meM=L.marker(ll(me),{zIndexOffset:500,icon:L.divIcon({className:"",html:'<div class="mdot"></div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(m);
+  const PIN='<svg viewBox="-16 -42 32 44"><path d="M0 0C-4-8-14-14-14-24a14 14 0 0 1 28 0c0 10-10 16-14 24z" fill="#ff3b30" stroke="#fff" stroke-width="2"/><circle cy="-24" r="5" fill="#fff"/></svg>';
+  let layer=L.layerGroup().addTo(m);
+  MAP={draw(){meM.setLatLng(ll(me));layer.clearLayers();
+      S.favs.forEach(f=>L.marker(ll(f.place),{icon:L.divIcon({className:"",html:`<div class="mfav">${IC[f.type]}</div>`,iconSize:[28,28],iconAnchor:[14,14]})}).addTo(layer));
+      if(dest){L.circle(ll(dest),{radius:S.radius,color:"#ff3b30",weight:2,dashArray:"6 6",fillColor:"#ff3b30",fillOpacity:.12}).addTo(layer);
+        if(trip)L.polyline([ll(trip.origin),ll(dest)],{color:"#2563ff",opacity:.3,weight:5}).addTo(layer);
+        L.polyline([ll(me),ll(dest)],{color:"#2563ff",opacity:.9,weight:trip?6:5,dashArray:trip?null:"2 10",lineCap:"round"}).addTo(layer);
+        L.marker(ll(dest),{zIndexOffset:600,icon:L.divIcon({className:"",html:`<div class="mpin">${PIN}<b>${esc(dest.name)}</b></div>`,iconSize:[36,46],iconAnchor:[18,46]})}).addTo(layer)}},
+    fit(pts){m.invalidateSize();m.fitBounds(L.latLngBounds(pts.map(ll)),{paddingTopLeft:[50,trip?230:80],paddingBottomRight:[70,50],maxZoom:16});MAP.draw()},
+    center(p){m.invalidateSize();m.setView(ll(p),Math.max(m.getZoom(),14));MAP.draw()},zoom(d){d>0?m.zoomIn():m.zoomOut()}};
+  new ResizeObserver(()=>m.invalidateSize()).observe(box);
+  m.on("click",e=>{if(trip)return;const p={lat:e.latlng.lat,lng:e.latlng.lng};
+    setDest({name:"지도에서 고른 위치",gu:p.lat.toFixed(5)+", "+p.lng.toFixed(5),lat:p.lat,lng:p.lng});
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ko&lat=${p.lat}&lon=${p.lng}`).then(r=>r.json()).then(j=>{if(!dest||dest.lat!==p.lat||!j||!j.display_name)return;
+      const a=j.address||{};const nm=j.name||[a.road,a.house_number].filter(Boolean).join(" ")||j.display_name.split(",")[0];dest.name=nm;dest.gu=shortAddr(j.display_name);renderGo();draw()}).catch(()=>{})});
+  if(dest)MAP.fit([me,dest]);else MAP.center(me);$("mapnote").hidden=true}
+const shortAddr=s=>String(s).split(",").map(x=>x.trim()).filter(x=>x&&!/^\d{5}$/.test(x)&&x!=="대한민국").reverse().slice(0,3).join(" ");
+function osmSearch(t,id){const d=.6,v=[me.lng-d,me.lat+d,me.lng+d,me.lat-d].join(",");
+  fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ko&countrycodes=kr&limit=8&viewbox=${v}&q=${encodeURIComponent(t)}`).then(r=>r.json()).then(arr=>{if(id!==rseq||!Array.isArray(arr))return;
+    addRemote(arr.map(x=>({name:x.name||String(x.display_name).split(",")[0],cat:x.type==="yes"?"":String(x.type||"").replace(/_/g," "),gu:shortAddr(x.display_name),lat:+x.lat,lng:+x.lon})))}).catch(()=>{})}
+window.navermap_authFailure=()=>{toast("네이버 지도 인증에 실패했어요. Client ID와 Web 서비스 URL을 확인하세요");if(MAP){MAP=null;const b=$("nmap");if(b)b.remove();loadLeaflet()}};
 function loadNaver(){const sc=document.createElement("script");sc.src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId="+encodeURIComponent(CFG.mapKey)+"&submodules=geocoder";sc.onload=initNaver;sc.onerror=()=>toast("네이버 지도를 불러오지 못했어요. 인터넷 연결을 확인하세요");document.head.appendChild(sc)}
 function initNaver(){if(!window.naver||!naver.maps)return;const nm=naver.maps,L=p=>new nm.LatLng(p.lat,p.lng);
   const box=document.createElement("div");box.id="nmap";mapEl.insertBefore(box,svg);svg.style.display="none";
@@ -347,7 +379,7 @@ function initNaver(){if(!window.naver||!naver.maps)return;const nm=naver.maps,L=
   if(dest)MAP.fit(trip?[me,dest]:[me,dest]);else MAP.draw();$("mapnote").hidden=true}
 // ---------- 시작 ----------
 setTab("go");
-if(N){if(CFG.mapKey)loadNaver();requestAnimationFrame(()=>{center(me);N.ready()})}
+if(N){if(CFG.mapKey)loadNaver();else loadLeaflet();requestAnimationFrame(()=>{center(me);N.ready()})}
 else requestAnimationFrame(()=>{setDest(PLACES.find(p=>p.name==="강남역"))});
 }
 </script>

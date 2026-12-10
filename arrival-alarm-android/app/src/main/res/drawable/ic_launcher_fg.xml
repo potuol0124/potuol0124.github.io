@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- map pin -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,82C50,74 38,64 38,50a16,16 0 0,1 32,0c0,14 -12,24 -16,32z" />
+    <!-- clock face inside pin -->
+    <path android:fillColor="#2563FF" android:pathData="M54,50m-10,0a10,10 0 1,0 20,0a10,10 0 1,0 -20,0" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round"
+        android:pathData="M54,44L54,50L58,53" />
+    <!-- alarm dot -->
+    <path android:fillColor="#FF3B30" android:pathData="M67,36m-5,0a5,5 0 1,0 10,0a5,5 0 1,0 -10,0" />
+</vector>

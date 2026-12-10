@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+def keys = new Properties()
+def kf = rootProject.file('keys.properties')
+if (kf.exists()) kf.withInputStream { keys.load(it) }
+def key = { String k, String d -> (keys.getProperty(k) ?: project.findProperty(k) ?: System.getenv(k) ?: d).toString().trim() ?: d }
+
+android {
+    namespace 'com.potuol.arrivalalarm'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.potuol.arrivalalarm'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'String', 'NAVER_MAP_KEY', "\"${key('NAVER_MAP_KEY', '')}\""
+        buildConfigField 'String', 'NAVER_SEARCH_ID', "\"${key('NAVER_SEARCH_ID', '')}\""
+        buildConfigField 'String', 'NAVER_SEARCH_SECRET', "\"${key('NAVER_SEARCH_SECRET', '')}\""
+        buildConfigField 'String', 'ADMOB_BANNER_ID', "\"${key('ADMOB_BANNER_ID', 'ca-app-pub-3940256099942544/9214589741')}\""
+        buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', "\"${key('ADMOB_INTERSTITIAL_ID', 'ca-app-pub-3940256099942544/1033173712')}\""
+        manifestPlaceholders = [admobAppId: key('ADMOB_APP_ID', 'ca-app-pub-3940256099942544~3347511713')]
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.debug }
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:24.4.0'
+}

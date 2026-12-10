@@ -4,25 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>사회성 점수 테스트</title>
-<meta name="claude:search" content="스무 개의 질문에 답하면 사회성을 0~100점으로 매기고 최고, 좋음, 평범, 별로, 최악 다섯 등급 중 하나를 주는 성격 테스트 페이지. MBTI처럼 한 문항씩 답하고, 결과 화면에서 다른 참여자들과 비교한 상위 퍼센트, 점수 분포, 영역별 점수와 공유 버튼을 보여준다. 토마토색 띠와 큰 등급 배지로 꾸민 퀴즈 형식.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<meta name="claude:search" content="스무 개의 질문에 답하면 사회성을 0~100점으로 매기고 최고, 좋음, 평범, 별로, 최악 다섯 등급 중 하나를 주는 성격 테스트 페이지. MBTI처럼 한 문항씩 답하고, 결과 화면에서 다른 참여자들과 비교한 상위 퍼센트, 점수 분포, 영역별 점수와 공유 버튼을 보여준다. 공유할 때 친구의 등급을 미리 예측해 링크로 보내면, 친구의 결과 화면에 예측과 진짜 결과가 나란히 표시된다. 토마토색 띠와 큰 등급 배지, 기본 고딕체로 꾸민 퀴즈 형식.">
 <style>
 /* VOICE everyday and playful: a quiz people do for fun and share with friends
    IDEA a name-tag sticker from a party: big stamped grade, worn proudly
    PICTURE the question card while testing; the round grade badge with score and rank on the result
    COLOUR white ground, tomato #f2542d band, ink #1d1a2b, grade scale from teal to grey-violet
-   TYPE Black Han Sans for display, Noto Sans KR for text
+   TYPE the device default gothic (sans-serif) everywhere, heavy weights for display
    LAYOUT one centred working column up to 720px; result splits badge | distribution above 760px */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131f);--ink:light-dark(#1d1a2b,#f3eff8);--mute:light-dark(#615b70,#b3abc2);--line:light-dark(#e6e1ec,#332d42);--card:light-dark(#fff,#211c2d);--tom:#f2542d;--tomd:light-dark(#d43e19,#ff7a57);--soft:light-dark(#fff1ec,#2b1f22);--g1:#0f9d84;--g2:#3a86ff;--g3:#f4a300;--g4:#f2542d;--g5:#7a6f8a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.1;margin:0}
+body{background:var(--bg);color:var(--ink);word-break:keep-all;overflow-wrap:break-word;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;overflow-x:clip}
+h1,h2,.disp{font-weight:900;letter-spacing:-.03em;line-height:1.1;margin:0}
 .top{background:var(--tom);color:#fff;padding:18px max(5vw,16px)}
 .top .in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.top b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px}
+.top b{font-weight:900;font-size:21px;letter-spacing:-.02em}
 .top span{font-size:14px;opacity:.95}
 main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 56px}
 .view{display:none}.view.on{display:block}
@@ -43,8 +41,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:
 .facts{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:14px;margin-top:18px}
 .facts b{color:var(--ink)}
 .scale5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:30px}
-.scale5 div{border-radius:10px;padding:10px 4px;text-align:center;color:#fff;font-family:"Black Han Sans",sans-serif;font-size:18px}
-.scale5 small{display:block;font:500 12px "Noto Sans KR",sans-serif;opacity:.95}
+.scale5 div{border-radius:10px;padding:10px 4px;text-align:center;color:#fff;font-weight:900;font-size:18px}
+.scale5 small{display:block;font-size:12px;font-weight:500;opacity:.95}
 /* quiz */
 .prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .bar{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
@@ -93,6 +91,25 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:
 .sbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;text-decoration:none;font-size:15px}
 .sbtn.main{background:var(--tom);border-color:var(--tom);color:#fff}
 .sbtn svg{width:18px;height:18px;flex:none}
+.pred{margin-top:22px;border:1.5px solid var(--line);border-radius:20px;padding:20px;background:var(--card)}
+.pred h4{margin:0 0 4px;font-size:17px}
+.pred p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.pgr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pg{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:16px}
+.pg.sel{color:#fff;border-color:transparent}
+.nm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;font-size:14px;font-weight:700}
+.nm input{font:inherit;font-size:16px;font-weight:400;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:12em}
+.nm input:focus-visible{outline:3px solid var(--g2);outline-offset:1px}
+.invite{margin:0 0 24px;padding:16px 20px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700}
+.invite small{display:block;font-weight:400;opacity:.8;margin-top:2px}
+.vs{display:none;margin-top:22px;border-radius:20px;border:2px solid var(--ink);overflow:hidden}
+.vs.on{display:block}
+.vs .row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch}
+.vs .cell{padding:18px 12px;text-align:center;color:#fff}
+.vs .cell small{display:block;font-size:14px;font-weight:700;opacity:.95}
+.vs .cell b{display:block;font-size:clamp(34px,7vw,48px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.vs .mid{display:flex;align-items:center;padding:0 10px;font-weight:900;background:var(--card)}
+.vs .verdict{padding:14px 18px;background:var(--card);border-top:2px solid var(--ink);font-weight:700}
 .toast{min-height:24px;margin-top:10px;font-size:14px;color:var(--g1);font-weight:700}
 .again{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
 .foot{color:var(--mute);font-size:13px;margin-top:36px}
@@ -105,6 +122,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:
 <header class="top"><div class="in"><b>사회성 점수 테스트</b><span id="cnt">참여자 집계 중…</span></div></header>
 <main>
   <section class="view on" id="v-intro" aria-labelledby="t-intro">
+    <div class="invite" id="invite" hidden></div>
     <div class="hero">
       <div>
         <h1 id="t-intro">나의 사회성은 몇 점일까?</h1>
@@ -145,10 +163,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:
         <div class="hax" id="hax"></div>
       </div>
     </div>
+    <div class="vs" id="vs" aria-live="polite"></div>
     <div class="comment" id="cm"></div>
     <div class="dims"><h3>영역별 점수</h3><div id="dims"></div></div>
     <div class="share">
       <h3>결과 공유하기</h3>
+      <div class="pred">
+        <h4>친구의 사회성을 예측하고 보내기</h4>
+        <p>공유받을 친구의 등급을 골라 보세요. 친구가 테스트를 마치면 결과 화면에 내 예측이 진짜 결과와 나란히 공개돼요. 고르지 않으면 예측 없이 공유돼요.</p>
+        <div class="pgr" id="pgr" role="radiogroup" aria-label="친구 예측 등급"></div>
+        <label class="nm" for="myname">보내는 사람 이름 <input id="myname" maxlength="10" placeholder="예: 민지" autocomplete="nickname"></label>
+      </div>
+      <div style="height:14px"></div>
       <div class="srow">
         <button class="sbtn main" id="copyRes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>결과 복사하기</button>
         <button class="sbtn" id="copyLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>링크 복사</button>
@@ -200,6 +226,35 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let ans = new Array(Q.length).fill(null), cur = 0, result = null;
+let myPred = null, inPred = null;
+const toHex = t => Array.from(new TextEncoder().encode(t)).map(b=>b.toString(16).padStart(2,"0")).join("");
+const fromHex = h => { try{ return new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16)))) }catch(e){ return "" } };
+function readHash(){
+  const m = /^#p([0-4])(?:-([0-9a-f]{2,60}))?$/.exec(location.hash||"");
+  if(!m) return;
+  inPred = {g:+m[1], from:(m[2]?fromHex(m[2]):"").trim().slice(0,10)};
+  try{sessionStorage.setItem("social-pred",JSON.stringify(inPred))}catch(e){}
+}
+try{ const sp = JSON.parse(sessionStorage.getItem("social-pred")||"null"); if(sp && sp.g>=0 && sp.g<=4) inPred = {g:sp.g, from:String(sp.from||"").slice(0,10)} }catch(e){}
+readHash();
+function renderInvite(){
+  const el = $("invite");
+  if(!inPred){ el.hidden = true; return }
+  el.hidden = false;
+  el.innerHTML = `${inPred.from ? esc(inPred.from)+"님이" : "친구가"} 당신의 사회성 등급을 예측했어요!<small>테스트를 마치면 친구의 예측과 진짜 결과가 함께 공개돼요.</small>`;
+}
+renderInvite();
+function shareUrl(){
+  if(myPred===null) return SHARE_URL;
+  const n = $("myname").value.trim().slice(0,10);
+  return SHARE_URL + "#p" + myPred + (n ? "-" + toHex(n).slice(0,60) : "");
+}
+function renderPicker(){
+  $("pgr").innerHTML = GRADES.map((g,i)=>`<button class="pg${myPred===i?" sel":""}" role="radio" aria-checked="${myPred===i}" data-i="${i}" style="${myPred===i?"background:"+g.c:""}">${g.n}</button>`).join("");
+}
+renderPicker();
+$("pgr").addEventListener("click", e => { const b = e.target.closest(".pg"); if(!b) return; const i = +b.dataset.i; myPred = myPred===i ? null : i; renderPicker(); updateShare() });
+$("myname").addEventListener("input", () => updateShare());
 let scores = [], live = false, db = null, uid = null;
 
 $("scale").innerHTML = GRADES.map((g,i) => `<div style="background:${g.c}">${g.n}<small>${i===4?"0–34":g.min+"–"+(i===0?100:GRADES[i-1].min-1)}점</small></div>`).join("");
@@ -263,10 +318,29 @@ function renderRes(){
   $("hist").innerHTML = bins.map((b,i) => `<div class="${i===mb?"me":""}" style="height:${b/mx*86}%" title="${i*10}–${i===9?100:i*10+9}점: ${b}명"></div>`).join("");
   $("hax").innerHTML = bins.map((_,i)=>`<span>${i*10}</span>`).join("");
   $("hs").textContent = scores.length ? `지금까지 ${scores.length.toLocaleString()}명이 참여했어요. 빨간 막대가 내 점수 구간이에요.` : (live ? "아직 다른 참여자가 없어요. 첫 번째 참여자예요!" : "참여자 기록을 불러올 수 없어 내 점수만 표시해요.");
-  const txt = `나의 사회성 등급은 ‘${g.n}’! ${result.score}점, 상위 ${r.p}%예요. 너는 몇 점일까?`;
-  $("shX").href = "https://twitter.com/intent/tweet?text="+encodeURIComponent(txt)+"&url="+encodeURIComponent(SHARE_URL);
-  $("shF").href = "https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(SHARE_URL);
-  $("copyRes").dataset.t = txt+"\n"+SHARE_URL;
+  renderVs(g);
+  updateShare();
+}
+function renderVs(g){
+  const el = $("vs");
+  if(!inPred || !result){ el.classList.remove("on"); el.innerHTML = ""; return }
+  const p = GRADES[inPred.g], gi = GRADES.indexOf(g), diff = inPred.g - gi;
+  const who = inPred.from ? esc(inPred.from)+"님" : "친구", whoT = inPred.from ? who+"은" : "친구는";
+  const verdict = diff===0 ? `정확히 맞혔어요! ${whoT} 당신을 정말 잘 알고 있네요.`
+    : diff>0 ? `${whoT} 당신의 사회성을 실제보다 ${diff}단계 낮게 봤어요. 생각보다 사회성이 좋은 사람이었네요!`
+    : `${whoT} 당신의 사회성을 실제보다 ${-diff}단계 높게 봤어요. 친구 눈에는 더 사교적으로 보이나 봐요.`;
+  el.innerHTML = `<div class="row"><div class="cell" style="background:${p.c}"><small>${who}의 예측</small><b>${p.n}</b></div><div class="mid">VS</div><div class="cell" style="background:${g.c}"><small>진짜 결과</small><b>${g.n}</b></div></div><div class="verdict">${verdict}</div>`;
+  el.classList.add("on");
+}
+function updateShare(){
+  if(!result) return;
+  const g = gradeOf(result.score), r = topPct(result.score), url = shareUrl();
+  const txt = myPred===null
+    ? `나의 사회성 등급은 ‘${g.n}’! ${result.score}점, 상위 ${r.p}%예요. 너는 몇 점일까?`
+    : `나의 사회성 등급은 ‘${g.n}’(${result.score}점, 상위 ${r.p}%)! 네 사회성 등급도 예측해 뒀어. 테스트하면 결과와 같이 공개돼!`;
+  $("shX").href = "https://twitter.com/intent/tweet?text="+encodeURIComponent(txt)+"&url="+encodeURIComponent(url);
+  $("shF").href = "https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);
+  $("copyRes").dataset.t = txt+"\n"+url;
 }
 
 async function finish(){
@@ -282,8 +356,8 @@ async function copy(t,msg){
   try{await navigator.clipboard.writeText(t);$("toast").textContent=msg}
   catch(e){$("toast").textContent="복사가 막혔어요. 이 내용을 직접 복사해 주세요: "+t}
 }
-$("copyRes").onclick = () => copy($("copyRes").dataset.t||SHARE_URL,"결과를 복사했어요. 친구에게 붙여넣어 보내세요!");
-$("copyLink").onclick = () => copy(SHARE_URL,"테스트 링크를 복사했어요.");
+$("copyRes").onclick = () => copy($("copyRes").dataset.t||shareUrl(),"결과를 복사했어요. 친구에게 붙여넣어 보내세요!");
+$("copyLink").onclick = () => copy(shareUrl(), myPred===null ? "테스트 링크를 복사했어요." : "예측이 담긴 링크를 복사했어요.");
 
 function setCount(){ $("cnt").textContent = scores.length ? `지금까지 ${scores.length.toLocaleString()}명 참여` : (live ? "첫 참여자가 되어 보세요" : "재미로 보는 사회성 테스트") }
 
@@ -301,6 +375,7 @@ function setCount(){ $("cnt").textContent = scores.length ? `지금까지 ${scor
     }, () => { clearTimeout(tmr); setCount() });
   }catch(e){ clearTimeout(tmr); setCount() }
 })();
+window.addEventListener("hashchange", () => { readHash(); renderInvite(); renderRes() });
 renderQ();
 }
 </script>

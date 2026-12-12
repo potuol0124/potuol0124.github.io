@@ -1,0 +1,263 @@
+/* 안드로이드 앱용 자체 UI. 토스 블루 대신 따뜻한 주황색을 브랜드 색으로 써요. */
+:root {
+  --adaptiveBackground: #ffffff;
+  --adaptiveGreyBackground: #f4f5f7;
+  --adaptiveGrey900: #1b1d21;
+  --adaptiveGrey800: #33363c;
+  --adaptiveGrey700: #4a4e56;
+  --adaptiveGrey600: #666b74;
+  --adaptiveGrey500: #8a8f98;
+  --adaptiveGrey400: #b4b8bf;
+  --adaptiveBlue50: #fff1e8;
+  --adaptiveYellow50: #fff8e6;
+  --adaptiveYellow400: #ffb800;
+  --adaptiveYellow800: #b26a00;
+  --brand: #ff6b2c;
+  --brand-pressed: #e85a1d;
+  --brand-weak: #fff1e8;
+  --brand-weak-text: #d9531a;
+  --line: #eceef1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --adaptiveBackground: #141517;
+    --adaptiveGreyBackground: #1e2023;
+    --adaptiveGrey900: #f1f2f4;
+    --adaptiveGrey800: #dcdee2;
+    --adaptiveGrey700: #c0c3c9;
+    --adaptiveGrey600: #a2a6ad;
+    --adaptiveGrey500: #868b93;
+    --adaptiveGrey400: #5f636a;
+    --adaptiveBlue50: #3a2418;
+    --adaptiveYellow50: #2e2614;
+    --adaptiveYellow800: #f5c25b;
+    --brand: #ff7a3d;
+    --brand-pressed: #ff8f5c;
+    --brand-weak: #3a2418;
+    --brand-weak-text: #ffa36f;
+    --line: #26282c;
+  }
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+}
+
+.app {
+  padding-top: var(--safe-area-inset-top, env(safe-area-inset-top));
+  padding-bottom: calc(
+    24px + var(--ad-banner-height, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))
+  );
+}
+
+.p-header {
+  padding: 24px 20px 8px;
+}
+
+.p-header h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.p-header p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--adaptiveGrey600);
+}
+
+.p-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+
+.p-btn:active {
+  transform: scale(0.98);
+}
+
+.p-btn-full {
+  width: 100%;
+}
+
+.p-btn-large {
+  min-height: 56px;
+  padding: 0 20px;
+  font-size: 17px;
+}
+
+.p-btn-medium {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+.p-btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.p-btn-primary:active {
+  background: var(--brand-pressed);
+}
+
+.p-btn-weak {
+  background: var(--brand-weak);
+  color: var(--brand-weak-text);
+}
+
+.p-btn:disabled {
+  cursor: default;
+}
+
+.p-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: p-spin 0.7s linear infinite;
+}
+
+@keyframes p-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.p-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.p-chip {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--adaptiveGreyBackground);
+  color: var(--adaptiveGrey800);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p-chip.selected {
+  border-color: var(--adaptiveGrey900);
+  background: var(--adaptiveGrey900);
+  color: var(--adaptiveBackground);
+}
+
+.p-seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--adaptiveGreyBackground);
+}
+
+.p-seg button {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--adaptiveGrey600);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p-seg-large button {
+  min-height: 40px;
+  font-size: 15px;
+}
+
+.p-seg-small button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.p-seg button.active {
+  background: var(--adaptiveBackground);
+  color: var(--adaptiveGrey900);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.p-row {
+  list-style: none;
+}
+
+.p-row button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 20px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p-row button:active {
+  background: var(--adaptiveGreyBackground);
+}
+
+.p-row.highlighted button {
+  background: var(--adaptiveBlue50);
+}
+
+.p-row-left {
+  flex: none;
+}
+
+.p-row-texts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.p-row-title {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.p-row-sub {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--adaptiveGrey600);
+}
+
+.p-row-right {
+  flex: none;
+}
+
+.p-row-arrow {
+  flex: none;
+  font-size: 22px;
+  color: var(--adaptiveGrey400);
+}

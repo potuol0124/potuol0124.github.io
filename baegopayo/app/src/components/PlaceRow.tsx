@@ -1,4 +1,4 @@
-import { ListRow } from '@toss/tds-mobile';
+import { ListItem } from '@ui';
 import { STYLE_BY_ID, formatDistance, walkMinutes } from '../lib/styles';
 import type { Place } from '../lib/types';
 
@@ -13,15 +13,16 @@ export function PlaceRow({ place, highlighted, onOpen }: Props) {
   const meta = `${place.category} · ${formatDistance(place.distance)} · 도보 ${walkMinutes(place.distance)}분`;
 
   return (
-    <ListRow
+    <ListItem
       id={`place-${place.id}`}
-      className={highlighted ? 'place-row highlighted' : 'place-row'}
+      highlighted={highlighted}
       left={
         <span className="place-emoji" aria-hidden>
           {emoji}
         </span>
       }
-      contents={<ListRow.Texts type="2RowTypeA" top={place.name} bottom={meta} />}
+      title={place.name}
+      subtitle={meta}
       right={
         place.rating != null ? (
           <span className="place-rating" aria-label={`별점 ${place.rating}점, 리뷰 ${place.ratingCount ?? 0}개`}>
@@ -30,8 +31,6 @@ export function PlaceRow({ place, highlighted, onOpen }: Props) {
           </span>
         ) : undefined
       }
-      arrowType="right"
-      withTouchEffect
       onClick={() => onOpen(place)}
     />
   );

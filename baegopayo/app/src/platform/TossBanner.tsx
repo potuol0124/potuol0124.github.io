@@ -1,9 +1,9 @@
 import { TossAds } from '@apps-in-toss/web-framework';
 import { useEffect, useRef, useState } from 'react';
-import { BANNER_ID, initBannerAds } from '../lib/ads';
+import { BANNER_ID, initBannerAds } from './toss-ads';
 
 /** 토스 배너 광고 한 칸. 광고를 못 받으면 자리를 차지하지 않아요. */
-export function BannerAd() {
+export function TossBanner() {
   const ref = useRef<HTMLDivElement>(null);
   const [hidden, setHidden] = useState(!BANNER_ID);
 

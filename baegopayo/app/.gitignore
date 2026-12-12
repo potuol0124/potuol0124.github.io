@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 *.ait
+
+# 안드로이드용 웹 번들 (npm run build:android-web)
+dist-android

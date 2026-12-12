@@ -1,13 +1,15 @@
-import { TDSMobileAITProvider } from '@toss/tds-mobile-ait';
+import { PlatformProvider, initPlatform } from '@platform';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
 
+initPlatform();
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <TDSMobileAITProvider>
+    <PlatformProvider>
       <App />
-    </TDSMobileAITProvider>
+    </PlatformProvider>
   </StrictMode>,
 );

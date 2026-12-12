@@ -1,11 +1,9 @@
-import { openURL } from '@apps-in-toss/web-framework';
-import { Button, Chip, ChipItem, SegmentedControl, Top } from '@toss/tds-mobile';
+import { InlineBanner, getLocation, maybeShowInterstitial, openExternal, preloadInterstitial } from '@platform';
+import { ActionButton, ChipGroup, ChipToggle, Header, Segmented } from '@ui';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { BannerAd } from './components/BannerAd';
 import { PlaceRow } from './components/PlaceRow';
-import { maybeShowInterstitial, preloadInterstitial } from './lib/ads';
 import { fetchNearby, isDemo } from './lib/api';
-import { LocationDeniedError, getLocation } from './lib/location';
+import { LocationDeniedError } from './lib/errors';
 import {
   FOOD_STYLES,
   RADIUS_OPTIONS,
@@ -127,9 +125,7 @@ export default function App() {
     [prefs.radius, prefs.styles, prefs.sort],
   );
 
-  const open = (url: string) => {
-    openURL(url).catch(() => window.open(url, '_blank', 'noopener'));
-  };
+  const open = openExternal;
   const openPlace = (p: Place) => open(p.url);
 
   const pickRandom = () => {
@@ -149,47 +145,36 @@ export default function App() {
 
   return (
     <div className="app">
-      <Top
-        title={<Top.TitleParagraph>근처 맛집 찾기</Top.TitleParagraph>}
-        subtitleBottom={
-          <Top.SubtitleParagraph>거리와 메뉴만 고르면 지금 갈 만한 곳을 찾아드려요</Top.SubtitleParagraph>
-        }
-      />
+      <Header title="근처 맛집 찾기" subtitle="거리와 메뉴만 고르면 지금 갈 만한 곳을 찾아드려요" />
 
       <section className="section">
         <h2 className="section-title">얼마나 갈 수 있나요?</h2>
-        <SegmentedControl
+        <Segmented
           value={String(prefs.radius)}
           onChange={(v) => setPrefs((p) => ({ ...p, radius: Number(v) as Radius }))}
-          alignment="fixed"
-        >
-          {RADIUS_OPTIONS.map((r) => (
-            <SegmentedControl.Item key={r} value={String(r)}>
-              <span className="nowrap">{radiusLabel(r)}</span>
-            </SegmentedControl.Item>
-          ))}
-        </SegmentedControl>
+          options={RADIUS_OPTIONS.map((r) => ({ value: String(r), label: radiusLabel(r) }))}
+        />
         <p className="hint">걸어서 약 {walkMinutes(prefs.radius)}분 거리까지</p>
       </section>
 
       <section className="section">
         <h2 className="section-title">뭐 먹을까요?</h2>
-        <Chip wrap>
-          <ChipItem selected={prefs.styles.length === 0} onClick={() => toggleStyle('all')}>
+        <ChipGroup>
+          <ChipToggle selected={prefs.styles.length === 0} onClick={() => toggleStyle('all')}>
             전체
-          </ChipItem>
+          </ChipToggle>
           {FOOD_STYLES.map((s) => (
-            <ChipItem key={s.id} selected={prefs.styles.includes(s.id)} onClick={() => toggleStyle(s.id)}>
+            <ChipToggle key={s.id} selected={prefs.styles.includes(s.id)} onClick={() => toggleStyle(s.id)}>
               {`${s.emoji} ${s.label}`}
-            </ChipItem>
+            </ChipToggle>
           ))}
-        </Chip>
+        </ChipGroup>
       </section>
 
       <div className="cta">
-        <Button display="full" size="xlarge" loading={busy} onClick={() => search(false)}>
+        <ActionButton full loading={busy} onClick={() => search(false)}>
           {status.kind === 'done' ? '이 조건으로 다시 찾기' : '근처 맛집 찾기'}
-        </Button>
+        </ActionButton>
       </div>
 
       {isDemo && <p className="demo-note">데모 모드예요. 실제 가게가 아닌 예시 데이터를 보여줘요.</p>}
@@ -199,18 +184,18 @@ export default function App() {
       {status.kind === 'denied' && (
         <div className="state">
           <p>근처 식당을 찾으려면 위치 권한이 필요해요.</p>
-          <Button variant="weak" size="medium" onClick={() => search(true)}>
+          <ActionButton variant="weak" size="medium" onClick={() => search(true)}>
             위치 권한 허용하기
-          </Button>
+          </ActionButton>
         </div>
       )}
 
       {status.kind === 'error' && (
         <div className="state">
           <p>{status.message}</p>
-          <Button variant="weak" size="medium" onClick={() => search(true)}>
+          <ActionButton variant="weak" size="medium" onClick={() => search(true)}>
             다시 시도
-          </Button>
+          </ActionButton>
         </div>
       )}
 
@@ -229,21 +214,22 @@ export default function App() {
           <div className="results-head">
             <span className="results-count">{places.length}곳</span>
             {ratingsEnabled && (
-              <SegmentedControl
+              <Segmented
                 size="small"
                 value={prefs.sort}
                 onChange={(v) => setPrefs((p) => ({ ...p, sort: v as SortKey }))}
-              >
-                <SegmentedControl.Item value="distance">거리순</SegmentedControl.Item>
-                <SegmentedControl.Item value="rating">별점순</SegmentedControl.Item>
-              </SegmentedControl>
+                options={[
+                  { value: 'distance', label: '거리순' },
+                  { value: 'rating', label: '별점순' },
+                ]}
+              />
             )}
           </div>
 
           <div className="pick">
-            <Button variant="weak" size="medium" display="full" onClick={pickRandom}>
+            <ActionButton variant="weak" size="medium" full onClick={pickRandom}>
               {pickedPlace ? '🎲 다른 데 골라줘' : '🎲 고민될 땐 아무거나 골라줘'}
-            </Button>
+            </ActionButton>
             {pickedPlace && (
               <p className="pick-result">
                 오늘은 <b>{pickedPlace.name}</b> 어때요? ({formatDistance(pickedPlace.distance)})
@@ -257,7 +243,7 @@ export default function App() {
                 <PlaceRow place={p} highlighted={p.id === picked} onOpen={openPlace} />
                 {(i + 1) % BANNER_EVERY === 0 && i + 1 < sorted.length && (
                   <li className="ad-slot">
-                    <BannerAd />
+                    <InlineBanner />
                   </li>
                 )}
               </Fragment>
@@ -270,7 +256,7 @@ export default function App() {
             가게를 누르면 카카오맵에서 자세히 볼 수 있어요
           </p>
           <div className="ad-slot bottom">
-            <BannerAd />
+            <InlineBanner />
           </div>
         </section>
       )}

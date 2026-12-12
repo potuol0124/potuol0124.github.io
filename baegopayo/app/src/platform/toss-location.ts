@@ -1,12 +1,6 @@
 import { Accuracy, Device } from '@apps-in-toss/web-framework';
-import type { Coords } from './types';
-
-export class LocationDeniedError extends Error {
-  constructor() {
-    super('위치 권한이 필요해요');
-    this.name = 'LocationDeniedError';
-  }
-}
+import { LocationDeniedError } from '../lib/errors';
+import type { Coords } from '../lib/types';
 
 function isPermissionError(e: unknown): boolean {
   return e instanceof Error && /permission/i.test(`${e.name} ${e.message}`);

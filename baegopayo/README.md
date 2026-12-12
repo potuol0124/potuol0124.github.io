@@ -1,18 +1,36 @@
-# 배고파요 — 근처 맛집 찾기 (앱인토스 미니앱)
+# 배고파요 — 근처 맛집 찾기 (앱인토스 미니앱 · 안드로이드 앱)
 
-거리 범위와 음식 종류를 고르면 현재 위치 근처 식당을 가까운 순·별점순으로 보여주는 토스 미니앱이에요.
+거리 범위와 음식 종류를 고르면 현재 위치 근처 식당을 가까운 순·별점순으로 보여주는 앱이에요.
+같은 코드로 두 가지를 빌드해요.
+
+| | 토스 미니앱 | 안드로이드 앱 (Google Play) |
+| --- | --- | --- |
+| 빌드 | `npm run build` → `baegopayo.ait` | `npm run android:aab` / `android:apk` |
+| UI | 토스 디자인 시스템(TDS) | 자체 UI (`src/ui/plain.tsx`, 주황 테마) |
+| 위치 | 앱인토스 SDK | Capacitor Geolocation |
+| 광고 | 토스 광고 (목록 사이 배너 + 전면) | AdMob (화면 아래 고정 배너 + 전면) |
+
+TDS 패키지에는 공개 라이선스가 없고 토스 미니앱 전용이라 안드로이드 앱에는 넣지 않아요.
+`vite.config.ts` 가 빌드 대상에 따라 `@ui`, `@platform` 을 다른 파일로 연결하고,
+`src/ui/parity.ts` 가 두 구현의 API 가 같은지 타입 체크로 확인해요.
 
 ```
 baegopayo/
 ├─ app/                      미니앱 (Vite + React 18 + TDS, @apps-in-toss/web-framework 3.10)
 │  ├─ apps-in-toss.config.ts 앱 이름·위치 권한 설정
 │  ├─ .env.example           API 주소·광고 ID 설정 예시
+│  ├─ .env.android.example   안드로이드 빌드 설정 예시 (AdMob 광고 단위 ID 등)
+│  ├─ capacitor.config.ts    안드로이드 앱 ID·이름
+│  ├─ assets/                앱 아이콘·스플래시 원본 (npx @capacitor/assets generate --android)
+│  ├─ android/               Capacitor 안드로이드 프로젝트
 │  └─ src/
 │     ├─ App.tsx             화면 (거리·음식 선택 → 결과 목록, 정렬, 아무거나 골라줘)
-│     ├─ lib/location.ts     토스 위치 권한·현재 위치
-│     ├─ lib/ads.ts          배너(TossAds) / 전면 광고(loadFullScreenAd)
+│     ├─ ui/tds.tsx          토스용 UI (TDS)     ┐ '@ui'
+│     ├─ ui/plain.tsx        안드로이드용 UI      ┘
+│     ├─ platform/toss.tsx   토스 위치·광고·링크  ┐ '@platform'
+│     ├─ platform/android.tsx 안드로이드 위치·AdMob┘
 │     ├─ lib/api.ts          검색 API 호출 (주소가 없으면 demo.ts 데모 데이터)
-│     └─ components/         PlaceRow(식당 한 줄), BannerAd
+│     └─ components/         PlaceRow(식당 한 줄)
 ├─ supabase/functions/nearby/ 검색 서버 (Supabase Edge Function)
 │  ├─ index.ts               HTTP 입구, 시크릿 읽기
 │  ├─ core.ts                카카오 검색 + 구글 별점 매칭
@@ -90,7 +108,33 @@ curl "https://<ref>.supabase.co/functions/v1/nearby?lat=37.4979&lng=127.0276&rad
 - 배너: 결과 6개마다 1개 + 목록 맨 아래 1개. 채워질 광고가 없으면 자리를 차지하지 않아요.
 - 전면: 3번째 검색마다 1번, 미리 불러온 광고가 있을 때만. 광고가 닫힌 뒤 결과가 보여요.
 
-## 4. 앱인토스 출시
+## 4. 안드로이드 앱 빌드 (AAB / APK)
+
+준비물: Node 24, JDK 21, Android SDK (platform 37, build-tools 37). Android Studio 를 설치하면 SDK 가 함께 깔려요.
+
+1. `app/.env.android.example` → `app/.env.android.local` 로 복사해서 API 주소와 AdMob **광고 단위 ID** 를 넣어요.
+   비워두면 데모 데이터 + Google 테스트 광고로 빌드돼요.
+2. `app/android/release.properties.example` → `app/android/release.properties` 로 복사해서 서명 키 경로·비밀번호와
+   AdMob **앱 ID** 를 넣어요. (이 파일과 .jks 는 커밋하지 마세요. `.gitignore` 에 들어 있어요.)
+3. 빌드:
+
+```bash
+cd baegopayo/app
+npm run android:aab   # → android/app/build/outputs/bundle/release/app-release.aab  (Play 업로드용)
+npm run android:apk   # → android/app/build/outputs/apk/release/app-release.apk     (직접 설치·테스트용)
+```
+
+버전을 올릴 때는 `android/app/build.gradle` 의 `versionCode`(매번 +1)와 `versionName` 을 바꿔요.
+
+Play 출시 전 확인할 것:
+
+- [ ] AdMob 에 앱 등록 → 앱 ID 는 `release.properties`, 배너·전면 광고 단위 ID 는 `.env.android.local`
+- [ ] `app-ads.txt` 는 이 GitHub Pages 루트에 이미 있어요 (Play 스토어 등록정보의 개발자 웹사이트를 `https://potuol0124.github.io` 로)
+- [ ] Play Console 데이터 보안: 위치(대략·정확, 앱 기능, 서버에 저장 안 함), 기기 ID(광고 ID, 광고), 앱 활동(광고 상호작용)
+- [ ] 개인정보처리방침 URL: `https://potuol0124.github.io/baegopayo/privacy.html`
+- [ ] 실제 기기에서 위치 권한 허용/거부, GPS 꺼짐, 광고 노출 확인
+
+## 5. 앱인토스 출시
 
 ```bash
 cd baegopayo/app

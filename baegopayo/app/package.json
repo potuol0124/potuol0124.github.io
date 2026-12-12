@@ -8,10 +8,20 @@
     "build": "tsc -b && vite build && ait build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "deploy": "ait deploy"
+    "deploy": "ait deploy",
+    "build:android-web": "tsc -b && vite build --mode android",
+    "android:sync": "npm run build:android-web && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleRelease",
+    "android:aab": "npm run android:sync && cd android && ./gradlew bundleRelease",
+    "dev:android": "vite --mode android"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "^3.10.0",
+    "@capacitor-community/admob": "^9.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/geolocation": "^9.0.0",
     "@emotion/react": "^11.14.0",
     "@toss/tds-colors": "^0.1.0",
     "@toss/tds-mobile": "^2.5.1",
@@ -21,6 +31,7 @@
   },
   "devDependencies": {
     "@apps-in-toss/devtools": "^3.10.0",
+    "@capacitor/cli": "^9.2.0",
     "@types/node": "^24.19.2",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",

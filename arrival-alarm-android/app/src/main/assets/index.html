@@ -162,6 +162,15 @@ let dest=null,trip=null,tab="go",query="",adding=false;
 const N=window.Android||null;let CFG={};try{CFG=N?JSON.parse(N.getConfig()):{}}catch(e){}
 if(N)document.documentElement.classList.add("native");
 let MAP=null,gotFix=false,locErr="";
+let ADS={};try{ADS=N&&N.getAds?JSON.parse(N.getAds()):{}}catch(e){}
+function adsSec(){if(!N)return"";
+  if(ADS.removed)return`<div class="sec" id="adsSec"><h2>광고 제거</h2><div class="dest"><div class="nm" style="font-size:17px">광고가 제거됐어요</div><div class="ct">구매해 주셔서 고마워요. 같은 Google 계정이면 다른 폰에서도 복원돼요.</div></div></div>`;
+  const msg={connecting:"Google Play에 연결하는 중…",unavailable:"이 기기에서는 Google Play 결제를 쓸 수 없어요",noproduct:"Play 스토어에서 설치한 앱에서 구매할 수 있어요",pending:"결제 승인을 기다리는 중이에요"}[ADS.state]||"";
+  return`<div class="sec" id="adsSec"><h2>광고 제거</h2><div class="dest"><div class="nm" style="font-size:17px">한 번 결제로 모든 광고 없애기</div><div class="ct">하단 배너와 도착 후 광고가 사라져요. 알람 기능은 똑같아요.</div>
+  <button class="go" id="buyAds" ${ADS.price?"":"disabled"}>${ADS.price?esc(ADS.price)+" 에 광고 제거":"광고 제거"}</button>${msg?`<p class="hint">${msg}</p>`:""}
+  <div class="row" style="margin-top:8px"><button class="ghost" id="restoreAds">구매 복원</button></div></div></div>`}
+window.onAdsState=j=>{try{ADS=JSON.parse(j)}catch(e){}if(tab==="set")renderSet()};
+window.onNativeToast=m=>toast(m);
 // ---------- 거리 / 시간 ----------
 const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const tripMin=(km,mode)=>km*MODES[mode].f/MODES[mode].v*60;
@@ -259,9 +268,11 @@ function renderSet(){const v=$("v-set");const opts=[...S.favs.map(f=>f.place.nam
   <p class="hint">목적지에서 이 거리 안으로 들어오면 알람이 울려요. 지하철은 300m 이상을 권해요.</p>
   <label class="sw" style="margin-top:10px">도착 3분 전 미리 알림<input type="checkbox" id="pre" ${S.pre?"checked":""}></label>
   <label class="sw">진동 함께 울리기<input type="checkbox" id="vib" ${S.vib?"checked":""}></label></div>
+  ${adsSec()}
   <div class="sec"><h2>자주 가는 곳 관리</h2><ul class="favlist">${S.favs.map(f=>`<li><span>${esc(f.name)} <small style="color:var(--mute)">${esc(f.place.name)}</small></span><button class="ghost" data-ren="${esc(f.id)}">이름 변경</button><button class="x" data-del="${esc(f.id)}" aria-label="${esc(f.name)} 삭제">×</button></li>`).join("")||`<li><span style="color:var(--mute)">등록된 곳이 없어요</span></li>`}</ul></div>
   <div class="sec" ${N?"hidden":""}><h2>현재 위치 (미리보기)</h2><div class="field" style="margin-top:0"><label for="st">이동 시뮬레이션 출발점</label><select id="st">${opts.map(o=>`<option ${o===S.start?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
   <p class="hint">앱에서는 휴대폰 GPS 위치를 씁니다.</p></div>`;
+  if($("buyAds"))$("buyAds").onclick=()=>N.buyRemoveAds();if($("restoreAds"))$("restoreAds").onclick=()=>N.restorePurchases();
   v.querySelectorAll("input[name=snd]").forEach(i=>i.onchange=()=>{S.sound=i.value;save();renderSet()});
   v.querySelectorAll("[data-try]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();PLAY[b.dataset.try]()});
   $("vol").oninput=e=>{S.vol=+e.target.value;save();e.target.previousElementSibling.textContent=`음량 ${Math.round(S.vol*100)}%`};
@@ -305,7 +316,7 @@ function arrive(name,mins){if(name==null){name=dest.name;mins=Math.round(tripMin
   const c=$("arriveCard");$("arrive").hidden=false;
   c.innerHTML=`<div class="ring">${BELL}</div><h3>${esc(name)}에 도착했어요</h3><div style="color:var(--mute)">${clock(new Date())} · 반경 ${S.radius}m 안</div><button class="stop" id="stop">알람 끄기</button>`;$("stop").focus();
   $("stop").onclick=()=>{arrivedShown=false;
-    if(N){N.stopAlarm();adCb=()=>finishCard(name,mins);c.innerHTML=`<h3 style="font-size:22px">${esc(name)} 도착 완료</h3><div style="color:var(--mute)">잠시 후 광고가 나와요</div>`;N.showInterstitial();return}
+    if(N){N.stopAlarm();adCb=()=>finishCard(name,mins);c.innerHTML=`<h3 style="font-size:22px">${esc(name)} 도착 완료</h3>${ADS.removed?"":`<div style="color:var(--mute)">잠시 후 광고가 나와요</div>`}`;N.showInterstitial();return}
     stopAlarm();let n=5;c.innerHTML=`<h3 style="font-size:22px">${esc(name)} 도착 완료</h3><div style="color:var(--mute)">약 ${fmtMin(mins)} 거리 · 다음에도 알려 드릴게요</div><div class="adfull"><div class="art"></div><b style="color:var(--ink)">도착 시 전면 광고 자리</b><span style="font-size:13px">광고 · 미리보기</span></div><button class="ghost skip" id="skip" disabled>${n}초 후 닫기</button>`;
     const iv=setInterval(()=>{n--;const b=$("skip");if(!b){clearInterval(iv);return}if(n<=0){clearInterval(iv);b.disabled=false;b.textContent="닫기";b.focus()}else b.textContent=n+"초 후 닫기"},1000);
     $("skip").onclick=()=>{$("arrive").hidden=true;dest=null;renderGo();draw()}}}

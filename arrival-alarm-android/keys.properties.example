@@ -9,3 +9,5 @@ NAVER_SEARCH_SECRET=
 ADMOB_APP_ID=
 ADMOB_BANNER_ID=
 ADMOB_INTERSTITIAL_ID=
+# Play Console > 수익 창출 > 인앱 상품 에서 만든 광고 제거 상품 ID (기본 remove_ads)
+REMOVE_ADS_PRODUCT_ID=

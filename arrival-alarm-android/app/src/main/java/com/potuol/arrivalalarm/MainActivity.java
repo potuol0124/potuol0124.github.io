@@ -55,6 +55,7 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
     private WebView web;
     private FrameLayout adBox;
     private InterstitialAd interstitial;
+    private AdFree adFree;
     private LocationManager lm;
     private boolean pageReady, wantArrivedUi;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -104,8 +105,11 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
         web.loadDataWithBaseURL(BASE_URL, readAsset("index.html"), "text/html", "utf-8", null);
 
         MobileAds.initialize(this, st -> { });
-        adBox.post(this::loadBanner);
-        loadInterstitial();
+        adFree = new AdFree(this, new AdFree.Callback() {
+            @Override public void onChanged() { applyAds(); js("window.onAdsState&&onAdsState(" + JSONObject.quote(adFree.stateJson()) + ")"); }
+            @Override public void onMessage(String m) { js("window.onNativeToast&&onNativeToast(" + JSONObject.quote(m) + ")"); }
+        });
+        adBox.post(this::applyAds);
 
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         askPermissions();
@@ -195,6 +199,19 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
     }
 
     // ---------- 광고 ----------
+    /** 광고 제거를 샀으면 배너·전면 광고를 모두 빼고, 아니면 불러온다. */
+    private void applyAds() {
+        if (adFree != null && adFree.removed()) {
+            adBox.removeAllViews();
+            adBox.setVisibility(View.GONE);
+            interstitial = null;
+            return;
+        }
+        adBox.setVisibility(View.VISIBLE);
+        if (adBox.getChildCount() == 0) loadBanner();
+        if (interstitial == null) loadInterstitial();
+    }
+
     private void loadBanner() {
         AdView ad = new AdView(this);
         ad.setAdUnitId(BuildConfig.ADMOB_BANNER_ID);
@@ -207,6 +224,7 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
     }
 
     private void loadInterstitial() {
+        if (adFree != null && adFree.removed()) return;
         InterstitialAd.load(this, BuildConfig.ADMOB_INTERSTITIAL_ID, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
             @Override public void onAdLoaded(InterstitialAd ad) { interstitial = ad; }
             @Override public void onAdFailedToLoad(LoadAdError e) { interstitial = null; }
@@ -215,6 +233,7 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
 
     private void showInterstitial() {
         InterstitialAd ad = interstitial;
+        if (adFree != null && adFree.removed()) { js("window.onAdDone&&onAdDone()"); return; }
         if (ad == null) { js("window.onAdDone&&onAdDone()"); loadInterstitial(); return; }
         interstitial = null;
         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
@@ -248,6 +267,9 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
             if (TripService.instance != null) startService(new Intent(MainActivity.this, TripService.class).setAction(TripService.ACTION_STOP_ALARM));
         }
         @JavascriptInterface public void preview(String id, float vol) { AlarmPlayer.play(MainActivity.this, id, vol, false, true); }
+        @JavascriptInterface public String getAds() { return adFree == null ? "{}" : adFree.stateJson(); }
+        @JavascriptInterface public void buyRemoveAds() { if (adFree != null) adFree.buy(); }
+        @JavascriptInterface public void restorePurchases() { if (adFree != null) adFree.restore(true); }
         @JavascriptInterface public void showInterstitial() { ui.post(MainActivity.this::showInterstitial); }
         @JavascriptInterface public void openSettings() {
             ui.post(() -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));

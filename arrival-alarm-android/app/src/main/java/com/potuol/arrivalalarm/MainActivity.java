@@ -117,6 +117,7 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         askPermissions();
         handleIntent(getIntent());
+        setupBack();
     }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleIntent(i); }
@@ -359,5 +360,12 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
         return bo.toString("UTF-8");
     }
 
+    /** 뒤로 가기: 앱을 끄지 않고 뒤로 보내 이동 중 알림이 계속되게 함 (Android 16 예측형 뒤로 가기 대응) */
+    private void setupBack() {
+        if (Build.VERSION.SDK_INT >= 33)
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> moveTaskToBack(true));
+    }
+
+    @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { moveTaskToBack(true); }
 }

@@ -7,13 +7,13 @@ def key = { String k, String d -> (keys.getProperty(k) ?: project.findProperty(k
 
 android {
     namespace 'com.potuol.arrivalalarm'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.potuol.arrivalalarm'
         minSdk 26
-        targetSdk 35
-        versionCode 6
-        versionName '1.3.0'
+        targetSdk 36
+        versionCode 7
+        versionName '1.3.1'
         buildConfigField 'String', 'NAVER_MAP_KEY', "\"${key('NAVER_MAP_KEY', '')}\""
         buildConfigField 'String', 'NAVER_SEARCH_ID', "\"${key('NAVER_SEARCH_ID', '')}\""
         buildConfigField 'String', 'NAVER_SEARCH_SECRET', "\"${key('NAVER_SEARCH_SECRET', '')}\""
@@ -44,7 +44,10 @@ android {
         }
         // 출시 빌드는 실제 광고
         release {
-            minifyEnabled false
+            // R8로 코드 축소·난독화. 가독화(mapping) 파일은 AAB 안에 함께 들어가 Play가 자동으로 사용
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig keys.getProperty('UPLOAD_STORE_FILE') ? signingConfigs.upload : signingConfigs.debug
             buildConfigField 'String', 'ADMOB_BANNER_ID', "\"${key('ADMOB_BANNER_ID', 'ca-app-pub-5488875973851349/6582965349')}\""
             buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', "\"${key('ADMOB_INTERSTITIAL_ID', 'ca-app-pub-5488875973851349/7864257429')}\""

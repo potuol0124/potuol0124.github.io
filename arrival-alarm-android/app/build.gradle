@@ -12,15 +12,13 @@ android {
         applicationId 'com.potuol.arrivalalarm'
         minSdk 26
         targetSdk 35
-        versionCode 4
-        versionName '1.1.1'
+        versionCode 5
+        versionName '1.2.0'
         buildConfigField 'String', 'NAVER_MAP_KEY', "\"${key('NAVER_MAP_KEY', '')}\""
         buildConfigField 'String', 'NAVER_SEARCH_ID', "\"${key('NAVER_SEARCH_ID', '')}\""
         buildConfigField 'String', 'NAVER_SEARCH_SECRET', "\"${key('NAVER_SEARCH_SECRET', '')}\""
-        buildConfigField 'String', 'ADMOB_BANNER_ID', "\"${key('ADMOB_BANNER_ID', 'ca-app-pub-3940256099942544/9214589741')}\""
-        buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', "\"${key('ADMOB_INTERSTITIAL_ID', 'ca-app-pub-3940256099942544/1033173712')}\""
         buildConfigField 'String', 'REMOVE_ADS_PRODUCT_ID', "\"${key('REMOVE_ADS_PRODUCT_ID', 'remove_ads')}\""
-        manifestPlaceholders = [admobAppId: key('ADMOB_APP_ID', 'ca-app-pub-3940256099942544~3347511713')]
+        manifestPlaceholders = [admobAppId: key('ADMOB_APP_ID', 'ca-app-pub-5488875973851349~5312272391')]
     }
     buildFeatures { buildConfig true }
     compileOptions {
@@ -28,7 +26,18 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     buildTypes {
-        release { minifyEnabled false; signingConfig signingConfigs.debug }
+        // 디버그(테스트용) 빌드는 Google 테스트 광고: 내 광고를 직접 보거나 누르면 AdMob 계정이 정지될 수 있다
+        debug {
+            buildConfigField 'String', 'ADMOB_BANNER_ID', '"ca-app-pub-3940256099942544/9214589741"'
+            buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', '"ca-app-pub-3940256099942544/1033173712"'
+        }
+        // 출시 빌드는 실제 광고
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+            buildConfigField 'String', 'ADMOB_BANNER_ID', "\"${key('ADMOB_BANNER_ID', 'ca-app-pub-5488875973851349/6582965349')}\""
+            buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', "\"${key('ADMOB_INTERSTITIAL_ID', 'ca-app-pub-5488875973851349/7864257429')}\""
+        }
     }
 }
 

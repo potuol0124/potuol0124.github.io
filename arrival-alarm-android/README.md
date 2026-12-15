@@ -4,7 +4,7 @@
 
 - 화면: `app/src/main/assets/index.html` (WebView). 웹 미리보기(`../arrival-alarm/index.html`)에 앱 연동 코드를 더한 판
 - 이동 추적: `TripService` 포그라운드 서비스가 GPS로 남은 거리·시간을 계산하고, 반경 안에 들어오면 알람 음량으로 소리·진동·전체 화면 알림
-- 광고: AdMob 하단 배너 + 도착 후 전면 광고. 키를 넣지 않으면 Google 테스트 광고
+- 광고: AdMob 하단 배너 + 도착 후 전면 광고. release 빌드는 실제 광고 ID, debug 빌드는 Google 테스트 광고
 - 광고 제거: Google Play 일회성 인앱 상품(`AdFree.java`, 기본 상품 ID `remove_ads`). 구매하면 배너·전면 광고가 모두 빠지고, 설정 탭에서 구매 복원 가능.
   Play Console > 수익 창출 > 인앱 상품에서 같은 ID로 상품을 만들고 활성화해야 하며, Play 스토어(내부 테스트 트랙 포함)로 설치한 앱에서만 결제 창이 열림
 

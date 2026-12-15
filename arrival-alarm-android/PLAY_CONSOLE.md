@@ -20,7 +20,8 @@
 ## 2. 앱 설정 (대시보드 → "앱 설정" 할 일 목록)
 
 ### 개인정보처리방침
-`https://potuol0124.github.io/arrival-alarm/privacy.html`
+`https://docs.google.com/document/d/1y5vu30F2a7whZ5DwEeuHuAmLuJNFPwV_pYpIi7sYJN8/view`
+(구글 문서, 링크가 있는 모든 사용자 보기 가능. 원본은 `arrival-alarm/privacy.html`)
 
 ### 앱 액세스 권한
 **모든 기능을 특별한 액세스 권한 없이 사용할 수 있음** (로그인 없음)

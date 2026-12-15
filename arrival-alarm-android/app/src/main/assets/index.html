@@ -163,12 +163,12 @@ const N=window.Android||null;let CFG={};try{CFG=N?JSON.parse(N.getConfig()):{}}c
 if(N)document.documentElement.classList.add("native");
 let MAP=null,gotFix=false,locErr="";
 let ADS={};try{ADS=N&&N.getAds?JSON.parse(N.getAds()):{}}catch(e){}
-function adsSec(){if(!N)return"";
-  if(ADS.removed)return`<div class="sec" id="adsSec"><h2>광고 제거</h2><div class="dest"><div class="nm" style="font-size:17px">광고가 제거됐어요</div><div class="ct">구매해 주셔서 고마워요. 같은 Google 계정이면 다른 폰에서도 복원돼요.</div></div></div>`;
+function adsSec(){if(!N)return"";const priv=ADS.privacy&&!ADS.removed?`<div class="row" style="margin-top:8px"><button class="ghost" id="adPriv">광고 개인정보 설정</button></div>`:"";
+  if(ADS.removed)return`<div class="sec" id="adsSec"><h2>광고 제거</h2><div class="dest"><div class="nm" style="font-size:17px">광고가 제거됐어요</div><div class="ct">구매해 주셔서 고마워요. 같은 Google 계정이면 다른 폰에서도 복원돼요.</div></div>${priv}</div>`;
   const msg={connecting:"Google Play에 연결하는 중…",unavailable:"이 기기에서는 Google Play 결제를 쓸 수 없어요",noproduct:"Play 스토어에서 설치한 앱에서 구매할 수 있어요",pending:"결제 승인을 기다리는 중이에요"}[ADS.state]||"";
   return`<div class="sec" id="adsSec"><h2>광고 제거</h2><div class="dest"><div class="nm" style="font-size:17px">한 번 결제로 모든 광고 없애기</div><div class="ct">하단 배너와 도착 후 광고가 사라져요. 알람 기능은 똑같아요.</div>
   <button class="go" id="buyAds" ${ADS.price?"":"disabled"}>${ADS.price?esc(ADS.price)+" 에 광고 제거":"광고 제거"}</button>${msg?`<p class="hint">${msg}</p>`:""}
-  <div class="row" style="margin-top:8px"><button class="ghost" id="restoreAds">구매 복원</button></div></div></div>`}
+  <div class="row" style="margin-top:8px"><button class="ghost" id="restoreAds">구매 복원</button></div></div>${priv}</div>`}
 window.onAdsState=j=>{try{ADS=JSON.parse(j)}catch(e){}if(tab==="set")renderSet()};
 window.onNativeToast=m=>toast(m);
 // ---------- 거리 / 시간 ----------
@@ -250,7 +250,7 @@ let remote=[],rseq=0,rTimer=null;
 function remoteSearch(t){clearTimeout(rTimer);remote=[];if(!t)return;rTimer=setTimeout(()=>{const id=++rseq;
   if(N&&CFG.search)N.search(t,id);
   if(LEAF&&!(N&&CFG.search))osmSearch(t,id);
-  if(MAP&&window.naver&&naver.maps.Service)naver.maps.Service.geocode({query:t,coordinate:me.lng+","+me.lat},(st,res)=>{if(id!==rseq||st!==naver.maps.Service.Status.OK)return;addRemote(((res.v2||{}).addresses||[]).map(a=>({name:a.roadAddress||a.jibunAddress,cat:"주소",gu:a.jibunAddress||"",lat:+a.y,lng:+a.x})))})},300)}
+  if(MAP&&window.naver&&naver.maps.Service)naver.maps.Service.geocode({query:t},(st,res)=>{if(id!==rseq||st!==naver.maps.Service.Status.OK)return;addRemote(((res.v2||{}).addresses||[]).map(a=>({name:a.roadAddress||a.jibunAddress,cat:"주소",gu:a.jibunAddress||"",lat:+a.y,lng:+a.x})))})},300)}
 window.onNativeSearch=(id,arr)=>{if(id===rseq)addRemote(arr||[])};
 function addRemote(arr){remote=remote.concat(arr.filter(x=>x&&x.name&&isFinite(x.lat)&&isFinite(x.lng)));if(query.trim())renderRes()}
 let shown=[];
@@ -272,7 +272,7 @@ function renderSet(){const v=$("v-set");const opts=[...S.favs.map(f=>f.place.nam
   <div class="sec"><h2>자주 가는 곳 관리</h2><ul class="favlist">${S.favs.map(f=>`<li><span>${esc(f.name)} <small style="color:var(--mute)">${esc(f.place.name)}</small></span><button class="ghost" data-ren="${esc(f.id)}">이름 변경</button><button class="x" data-del="${esc(f.id)}" aria-label="${esc(f.name)} 삭제">×</button></li>`).join("")||`<li><span style="color:var(--mute)">등록된 곳이 없어요</span></li>`}</ul></div>
   <div class="sec" ${N?"hidden":""}><h2>현재 위치 (미리보기)</h2><div class="field" style="margin-top:0"><label for="st">이동 시뮬레이션 출발점</label><select id="st">${opts.map(o=>`<option ${o===S.start?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
   <p class="hint">앱에서는 휴대폰 GPS 위치를 씁니다.</p></div>`;
-  if($("buyAds"))$("buyAds").onclick=()=>N.buyRemoveAds();if($("restoreAds"))$("restoreAds").onclick=()=>N.restorePurchases();
+  if($("buyAds"))$("buyAds").onclick=()=>N.buyRemoveAds();if($("restoreAds"))$("restoreAds").onclick=()=>N.restorePurchases();if($("adPriv"))$("adPriv").onclick=()=>N.adPrivacy();
   v.querySelectorAll("input[name=snd]").forEach(i=>i.onchange=()=>{S.sound=i.value;save();renderSet()});
   v.querySelectorAll("[data-try]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();PLAY[b.dataset.try]()});
   $("vol").oninput=e=>{S.vol=+e.target.value;save();e.target.previousElementSibling.textContent=`음량 ${Math.round(S.vol*100)}%`};
@@ -364,8 +364,8 @@ function initLeaflet(){if(!window.L)return;const ll=p=>[p.lat,p.lng];
       const a=j.address||{};const nm=j.name||[a.road,a.house_number].filter(Boolean).join(" ")||j.display_name.split(",")[0];dest.name=nm;dest.gu=shortAddr(j.display_name);renderGo();draw()}).catch(()=>{})});
   if(dest)MAP.fit([me,dest]);else MAP.center(me);$("mapnote").hidden=true}
 const shortAddr=s=>String(s).split(",").map(x=>x.trim()).filter(x=>x&&!/^\d{5}$/.test(x)&&x!=="대한민국").reverse().slice(0,3).join(" ");
-function osmSearch(t,id){const d=.6,v=[me.lng-d,me.lat+d,me.lng+d,me.lat-d].join(",");
-  fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ko&countrycodes=kr&limit=8&viewbox=${v}&q=${encodeURIComponent(t)}`).then(r=>r.json()).then(arr=>{if(id!==rseq||!Array.isArray(arr))return;
+function osmSearch(t,id){ // 내 위치는 보내지 않고, 가까운 순 정렬은 휴대폰 안에서 한다
+  fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ko&countrycodes=kr&limit=10&q=${encodeURIComponent(t)}`).then(r=>r.json()).then(arr=>{if(id!==rseq||!Array.isArray(arr))return;
     addRemote(arr.map(x=>({name:x.name||String(x.display_name).split(",")[0],cat:x.type==="yes"?"":String(x.type||"").replace(/_/g," "),gu:shortAddr(x.display_name),lat:+x.lat,lng:+x.lon})))}).catch(()=>{})}
 window.navermap_authFailure=()=>{toast("네이버 지도 인증에 실패했어요. Client ID와 Web 서비스 URL을 확인하세요");if(MAP){MAP=null;const b=$("nmap");if(b)b.remove();loadLeaflet()}};
 function loadNaver(){const sc=document.createElement("script");sc.src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId="+encodeURIComponent(CFG.mapKey)+"&submodules=geocoder";sc.onload=initNaver;sc.onerror=()=>toast("네이버 지도를 불러오지 못했어요. 인터넷 연결을 확인하세요");document.head.appendChild(sc)}

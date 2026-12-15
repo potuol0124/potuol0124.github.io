@@ -11,3 +11,8 @@ ADMOB_BANNER_ID=
 ADMOB_INTERSTITIAL_ID=
 # Play Console > 수익 창출 > 인앱 상품 에서 만든 광고 제거 상품 ID (기본 remove_ads)
 REMOVE_ADS_PRODUCT_ID=
+# Play 업로드 키 (절대 git에 올리지 말 것)
+UPLOAD_STORE_FILE=
+UPLOAD_STORE_PASSWORD=
+UPLOAD_KEY_ALIAS=
+UPLOAD_KEY_PASSWORD=

@@ -38,6 +38,9 @@ import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.UserMessagingPlatform;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -104,12 +107,12 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
         });
         web.loadDataWithBaseURL(BASE_URL, readAsset("index.html"), "text/html", "utf-8", null);
 
-        MobileAds.initialize(this, st -> { });
         adFree = new AdFree(this, new AdFree.Callback() {
-            @Override public void onChanged() { applyAds(); js("window.onAdsState&&onAdsState(" + JSONObject.quote(adFree.stateJson()) + ")"); }
+            @Override public void onChanged() { applyAds(); sendAdsState(); }
             @Override public void onMessage(String m) { js("window.onNativeToast&&onNativeToast(" + JSONObject.quote(m) + ")"); }
         });
-        adBox.post(this::applyAds);
+        startConsent(); // 광고 제거 여부를 먼저 알고 나서 광고를 시작
+
 
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         askPermissions();
@@ -198,9 +201,41 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
         ui.post(() -> { if (web != null) web.evaluateJavascript(code, null); });
     }
 
+    // ---------- 광고 동의 (유럽 등 동의가 필요한 지역: Google UMP) ----------
+    private ConsentInformation consent;
+    private boolean adsStarted;
+
+    private void startConsent() {
+        consent = UserMessagingPlatform.getConsentInformation(this);
+        consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, err -> { startAds(); sendAdsState(); }),
+                err -> startAds());
+        if (consent.canRequestAds()) startAds(); // 이전에 동의를 받았으면 바로 시작
+    }
+
+    private void startAds() {
+        if (adsStarted || consent == null || !consent.canRequestAds()) return;
+        adsStarted = true;
+        MobileAds.initialize(this, st -> { });
+        applyAds();
+    }
+
+    private void sendAdsState() {
+        js("window.onAdsState&&onAdsState(" + JSONObject.quote(adsJson()) + ")");
+    }
+
+    private String adsJson() {
+        try { return new JSONObject(adFree == null ? "{}" : adFree.stateJson()).put("privacy", privacyOptionsRequired()).toString(); } catch (Exception e) { return "{}"; }
+    }
+
+    boolean privacyOptionsRequired() {
+        return consent != null && consent.getPrivacyOptionsRequirementStatus() == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+    }
+
     // ---------- 광고 ----------
     /** 광고 제거를 샀으면 배너·전면 광고를 모두 빼고, 아니면 불러온다. */
     private void applyAds() {
+        if (!adsStarted) return;
         if (adFree != null && adFree.removed()) {
             adBox.removeAllViews();
             adBox.setVisibility(View.GONE);
@@ -267,7 +302,12 @@ public class MainActivity extends Activity implements TripService.Listener, Loca
             if (TripService.instance != null) startService(new Intent(MainActivity.this, TripService.class).setAction(TripService.ACTION_STOP_ALARM));
         }
         @JavascriptInterface public void preview(String id, float vol) { AlarmPlayer.play(MainActivity.this, id, vol, false, true); }
-        @JavascriptInterface public String getAds() { return adFree == null ? "{}" : adFree.stateJson(); }
+        @JavascriptInterface public String getAds() {
+            return adsJson();
+        }
+        @JavascriptInterface public void adPrivacy() {
+            ui.post(() -> UserMessagingPlatform.showPrivacyOptionsForm(MainActivity.this, err -> { }));
+        }
         @JavascriptInterface public void buyRemoveAds() { if (adFree != null) adFree.buy(); }
         @JavascriptInterface public void restorePurchases() { if (adFree != null) adFree.restore(true); }
         @JavascriptInterface public void showInterstitial() { ui.post(MainActivity.this::showInterstitial); }
